@@ -1,0 +1,255 @@
+{
+  "nodes": [
+    {
+      "id": "START",
+      "type": "start",
+      "text": "Good evening. Let's look at your day.",
+      "target": "A1_OPEN"
+    },
+    {
+      "id": "A1_OPEN",
+      "type": "question",
+      "text": "How would you describe today in one word?",
+      "options": [
+        { "text": "Productive", "target": "A1_D1" },
+        { "text": "Mixed", "target": "A1_D1" },
+        { "text": "Tough", "target": "A1_D1" },
+        { "text": "Frustrating", "target": "A1_D1" }
+      ]
+    },
+    {
+      "id": "A1_D1",
+      "type": "decision",
+      "routing": [
+        {
+          "condition": { "type": "answer_in", "node": "A1_OPEN", "values": ["Productive", "Mixed"] },
+          "target": "A1_Q_AGENCY_H"
+        },
+        {
+          "condition": { "type": "default" },
+          "target": "A1_Q_AGENCY_L"
+        }
+      ]
+    },
+    {
+      "id": "A1_Q_AGENCY_H",
+      "type": "question",
+      "text": "You said today was {A1_OPEN}. When something went well today, what made it happen?",
+      "options": [
+        { "text": "I prepared well", "signal": "axis1:internal", "target": "A1_D2" },
+        { "text": "I adapted on the fly", "signal": "axis1:internal", "target": "A1_D2" },
+        { "text": "I got lucky", "signal": "axis1:external", "target": "A1_D2" },
+        { "text": "Circumstances were in my favor", "signal": "axis1:external", "target": "A1_D2" }
+      ]
+    },
+    {
+      "id": "A1_Q_AGENCY_L",
+      "type": "question",
+      "text": "You said today was {A1_OPEN}. When things got difficult, what was your first instinct?",
+      "options": [
+        { "text": "Figure out what I could control", "signal": "axis1:internal", "target": "A1_D2" },
+        { "text": "Wait for someone to step in", "signal": "axis1:external", "target": "A1_D2" },
+        { "text": "Push through alone", "signal": "axis1:internal", "target": "A1_D2" },
+        { "text": "Feel stuck and overwhelmed", "signal": "axis1:external", "target": "A1_D2" }
+      ]
+    },
+    {
+      "id": "A1_D2",
+      "type": "decision",
+      "routing": [
+        {
+          "condition": { "type": "signal_gte", "signal1": "axis1:internal", "signal2": "axis1:external" },
+          "target": "A1_R_INT"
+        },
+        {
+          "condition": { "type": "default" },
+          "target": "A1_R_EXT"
+        }
+      ]
+    },
+    {
+      "id": "A1_R_INT",
+      "type": "reflection",
+      "text": "You see your hand in what happened today. That's agency — not everything went your way, but you stayed in the driver's seat.",
+      "target": "BRIDGE_1_2"
+    },
+    {
+      "id": "A1_R_EXT",
+      "type": "reflection",
+      "text": "A tough day pulls attention outward — to what others did or didn't do. Fair enough. But somewhere in there, you made a call. Remember that agency.",
+      "target": "BRIDGE_1_2"
+    },
+    {
+      "id": "BRIDGE_1_2",
+      "type": "bridge",
+      "text": "Now let's shift from how you handled things — to what you gave.",
+      "target": "A2_OPEN"
+    },
+    {
+      "id": "A2_OPEN",
+      "type": "question",
+      "text": "Think about one interaction you had today. Were you giving or expecting?",
+      "options": [
+        { "text": "I helped someone with their work", "signal": "axis2:contribution", "target": "A2_D1" },
+        { "text": "I did something extra without being asked", "signal": "axis2:contribution", "target": "A2_D1" },
+        { "text": "I felt I deserved more recognition", "signal": "axis2:entitlement", "target": "A2_D1" },
+        { "text": "I was frustrated others weren't pulling their weight", "signal": "axis2:entitlement", "target": "A2_D1" }
+      ]
+    },
+    {
+      "id": "A2_D1",
+      "type": "decision",
+      "routing": [
+        {
+          "condition": { "type": "signal_gte", "signal1": "axis2:contribution", "signal2": "axis2:entitlement" },
+          "target": "A2_Q_C"
+        },
+        {
+          "condition": { "type": "default" },
+          "target": "A2_Q_E"
+        }
+      ]
+    },
+    {
+      "id": "A2_Q_C",
+      "type": "question",
+      "text": "You mentioned contributing. How did that feel in the moment?",
+      "options": [
+        { "text": "Energizing, it felt good to contribute", "signal": "axis2:contribution", "target": "A2_D2" },
+        { "text": "Exhausting, I hope someone notices my effort", "signal": "axis2:entitlement", "target": "A2_D2" },
+        { "text": "Natural, it’s just what the team needed", "signal": "axis2:contribution", "target": "A2_D2" }
+      ]
+    },
+    {
+      "id": "A2_Q_E",
+      "type": "question",
+      "text": "You mentioned feeling frustrated or overlooked. What were you hoping for?",
+      "options": [
+        { "text": "Reassurance that my work matters", "signal": "axis2:entitlement", "target": "A2_D2" },
+        { "text": "For people to just do their jobs", "signal": "axis2:entitlement", "target": "A2_D2" },
+        { "text": "I wanted to understand how to make things better", "signal": "axis2:contribution", "target": "A2_D2" }
+      ]
+    },
+    {
+      "id": "A2_D2",
+      "type": "decision",
+      "routing": [
+        {
+          "condition": { "type": "signal_gte", "signal1": "axis2:contribution", "signal2": "axis2:entitlement" },
+          "target": "A2_R_CONTRIB"
+        },
+        {
+          "condition": { "type": "default" },
+          "target": "A2_R_ENTITLE"
+        }
+      ]
+    },
+    {
+      "id": "A2_R_CONTRIB",
+      "type": "reflection",
+      "text": "You leaned into giving today. It's rare to focus on others when stressed, but that discretionary effort builds strong cultures.",
+      "target": "BRIDGE_2_3"
+    },
+    {
+      "id": "A2_R_ENTITLE",
+      "type": "reflection",
+      "text": "It's natural to track what we are owed, especially when tired. But tallying debts often drains us faster than simply doing the work.",
+      "target": "BRIDGE_2_3"
+    },
+    {
+      "id": "BRIDGE_2_3",
+      "type": "bridge",
+      "text": "Finally, let's step back and look at the scope of your day.",
+      "target": "A3_OPEN"
+    },
+    {
+      "id": "A3_OPEN",
+      "type": "question",
+      "text": "When you think about today's biggest challenge, who comes to mind?",
+      "options": [
+        { "text": "Just me — it was my problem to solve", "signal": "axis3:selfcentric", "target": "A3_Q_SELF" },
+        { "text": "My manager — expectations felt misaligned", "signal": "axis3:selfcentric", "target": "A3_Q_SELF" },
+        { "text": "My team — we were all affected", "signal": "axis3:altrocentric", "target": "A3_Q_ALTRO" },
+        { "text": "The customer or end user we're serving", "signal": "axis3:altrocentric", "target": "A3_Q_ALTRO" }
+      ]
+    },
+    {
+      "id": "A3_Q_SELF",
+      "type": "question",
+      "text": "Since you were focused on your own hurdles, what did that cost you today?",
+      "options": [
+        { "text": "A lot of unnecessary stress", "signal": "axis3:selfcentric", "target": "A3_D1" },
+        { "text": "I missed an opportunity to ask for advice", "signal": "axis3:selfcentric", "target": "A3_D1" },
+        { "text": "It made me ignore how others were feeling", "signal": "axis3:altrocentric", "target": "A3_D1" }
+      ]
+    },
+    {
+      "id": "A3_Q_ALTRO",
+      "type": "question",
+      "text": "Thinking about the team or customer, how does their experience change how you see your own struggle?",
+      "options": [
+        { "text": "It makes my problems feel smaller", "signal": "axis3:altrocentric", "target": "A3_D1" },
+        { "text": "It gives my work more purpose", "signal": "axis3:altrocentric", "target": "A3_D1" },
+        { "text": "Honestly, it just adds more pressure on me", "signal": "axis3:selfcentric", "target": "A3_D1" }
+      ]
+    },
+    {
+      "id": "A3_D1",
+      "type": "decision",
+      "routing": [
+        {
+          "condition": { "type": "signal_gte", "signal1": "axis3:altrocentric", "signal2": "axis3:selfcentric" },
+          "target": "A3_R_ALTRO"
+        },
+        {
+          "condition": { "type": "default" },
+          "target": "A3_R_SELF"
+        }
+      ]
+    },
+    {
+      "id": "A3_R_ALTRO",
+      "type": "reflection",
+      "text": "You kept your eyes on the broader picture today. Looking outward is a powerful way to reduce the noise.",
+      "target": "PRE_SUMMARY_D"
+    },
+    {
+      "id": "A3_R_SELF",
+      "type": "reflection",
+      "text": "Your focus was tight today—mostly on your own plate. That's a survival mechanism, but it can make you feel more isolated than you need to be.",
+      "target": "PRE_SUMMARY_D"
+    },
+    {
+      "id": "PRE_SUMMARY_D",
+      "type": "decision",
+      "routing": [
+        {
+          "condition": { "type": "signal_gte", "signal1": "axis1:internal", "signal2": "axis1:external" },
+          "target": "SUMMARY_VICTOR"
+        },
+        {
+          "condition": { "type": "default" },
+          "target": "SUMMARY_VICTIM"
+        }
+      ]
+    },
+    {
+      "id": "SUMMARY_VICTOR",
+      "type": "summary",
+      "text": "Today you leaned towards {axis1.dominant} locus on agency and {axis2.dominant} orientation on contribution. Your focus was mainly {axis3.dominant}. When we take ownership and orient outwards, we usually find more satisfaction in our work.",
+      "target": "END"
+    },
+    {
+      "id": "SUMMARY_VICTIM",
+      "type": "summary",
+      "text": "Today you leaned towards {axis1.dominant} locus on agency and {axis2.dominant} orientation on contribution. Your focus was mainly {axis3.dominant}. Sometimes we get caught feeling like things are out of our control. Tomorrow is another chance to shift the paradigm.",
+      "target": "END"
+    },
+    {
+      "id": "END",
+      "type": "end",
+      "text": "See you tomorrow.",
+      "target": null
+    }
+  ]
+}
